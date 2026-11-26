@@ -10,18 +10,21 @@ const JUDGE_ENABLED = process.env.JUDGE_ENABLED !== 'false';
 // cases at 0.86), "oui" cases > 0.9. 0.5 keeps a wide margin on both sides.
 const JUDGE_ACCEPT = Number(process.env.JUDGE_ACCEPT || 0.5);
 
-// Exact match short-circuits the model; if the judge is down we fall back to exact match.
+// Exact match short-circuits the model (score 1); if the judge is down we fall back to exact
+// match and the score is null.
 async function decide(label, exact, messages) {
-  if (exact || !JUDGE_ENABLED) return exact;
+  if (exact) return { accepted: true, score: 1 };
+  if (!JUDGE_ENABLED) return { accepted: false, score: null };
   const start = Date.now();
   const score = await judgeScore(messages);
-  if (score === null) return false;
+  if (score === null) return { accepted: false, score: null };
   const accepted = score >= JUDGE_ACCEPT;
   console.log(`[judge] ${label} score=${score.toFixed(3)} accepted=${accepted} (${Date.now() - start}ms)`);
-  return accepted;
+  return { accepted, score };
 }
 
-export async function isPredictFulfilled(message, row, history) {
+// Returns { accepted, score } where score is P(réalisé) in [0, 1], or null if the judge is down.
+export async function judgePredict(message, row, history) {
   const exact = normalizeForMatch(message.content) === normalizeForMatch(row.content);
   const author = await message.guild.members.fetch(row.authorId).catch(() => null);
   const messages = buildPredictMessages({
@@ -45,5 +48,6 @@ export async function warmUpJudge() {
 
 export async function isCounterMatch(counter, prediction) {
   const exact = normalizeForMatch(counter) === normalizeForMatch(prediction);
-  return decide('counter', exact, buildCounterMessages({ prediction, counter }));
+  const { accepted } = await decide('counter', exact, buildCounterMessages({ prediction, counter }));
+  return accepted;
 }

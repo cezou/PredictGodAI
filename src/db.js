@@ -23,7 +23,7 @@ export const Prediction = definePrediction(sequelize);
 
 // Un predict non résolu expire après PREDICT_TTL_HOURS : il ne se déclenche plus et ne bloque
 // plus de nouveau predict (les vieux predicts sortaient hors contexte des semaines plus tard).
-const PREDICT_TTL_MS = Number(process.env.PREDICT_TTL_HOURS || 24) * 60 * 60 * 1000;
+const PREDICT_TTL_MS = Number(process.env.PREDICT_TTL_HOURS || 48) * 60 * 60 * 1000;
 
 function active() {
   return { resolvedAt: null, createdAt: { [Op.gte]: new Date(Date.now() - PREDICT_TTL_MS) } };

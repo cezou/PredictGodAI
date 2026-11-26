@@ -56,12 +56,14 @@ export async function createDunkAttachment(authorAvatarUrl, targetAvatarUrl, ori
 }
 
 /**
- * Generate a composite image pasting the target avatar onto puppetmaster.jpg
+ * Generate a composite image pasting the target avatar onto puppetmaster.jpg, with a
+ * "PREDICTED XX%" caption in the black band at the bottom when the judge gave a score,
  * and return a Discord AttachmentBuilder ready to be sent.
- * @param {string} targetAvatarUrl 
+ * @param {string} targetAvatarUrl
+ * @param {number|null} percent
  * @returns {Promise<AttachmentBuilder>}
  */
-export async function createPuppetMasterAttachment(targetAvatarUrl) {
+export async function createPuppetMasterAttachment(targetAvatarUrl, percent = null) {
   const templatePath = path.resolve(__dirname, '..', '..', 'assets', 'puppetmaster.jpg');
 
   // Fetch avatar image as array buffer
@@ -72,10 +74,17 @@ export async function createPuppetMasterAttachment(targetAvatarUrl) {
   const targetImg = await sharp(targetBuffer).resize(150, 150).toBuffer();
 
   // Composite the image onto template at left: 307, top: 614
+  const layers = [{ input: targetImg, left: 307, top: 614 }];
+  if (percent !== null) {
+    // Template is 736x1116; the band below y≈980 is plain black.
+    const caption = Buffer.from(`<svg width="736" height="1116">
+  <text x="50%" y="1068" text-anchor="middle" font-family="DejaVu Sans, sans-serif"
+        font-size="60" font-weight="bold" fill="white">PREDICTED <tspan fill="#ff3b3b">${percent}%</tspan></text>
+</svg>`);
+    layers.push({ input: caption, left: 0, top: 0 });
+  }
   const result = await sharp(templatePath)
-    .composite([
-      { input: targetImg, left: 307, top: 614 },
-    ])
+    .composite(layers)
     .png()
     .toBuffer();
 

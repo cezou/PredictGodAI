@@ -6,6 +6,9 @@ WORKDIR /usr/src/app
 # Copier les fichiers de package
 COPY package.json package-lock.json* ./
 
+# Polices pour le texte de l'image de reveal (rendu SVG par sharp)
+RUN apk add --no-cache font-dejavu
+
 # Installer les dépendances
 RUN npm ci || npm install --production
 

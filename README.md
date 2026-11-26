@@ -54,7 +54,7 @@ Environment variables (all optional):
 | `JUDGE_URL` | `http://127.0.0.1:8080` | `llama-server` URL |
 | `JUDGE_ACCEPT` | `0.5` | Score threshold to validate a predict |
 | `JUDGE_TIMEOUT_MS` | `15000` | Timeout per judgement |
-| `PREDICT_TTL_HOURS` | `24` | An unresolved predict expires after this delay (it no longer triggers nor blocks a new predict) |
+| `PREDICT_TTL_HOURS` | `48` | An unresolved predict expires after this delay (it no longer triggers nor blocks a new predict) |
 
 Run the model on the server once with `./scripts/setup-judge.sh` (downloads the model and starts the `predictgod-judge` container on the `predictgod` Docker network). Evaluate a model / tune the threshold with `JUDGE_URL=... node scripts/eval-judge.js`.
 

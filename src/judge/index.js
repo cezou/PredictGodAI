@@ -6,8 +6,8 @@ import { buildPredictMessages, buildCounterMessages } from './prompts.js';
 export { fetchHistory } from './context.js';
 
 const JUDGE_ENABLED = process.env.JUDGE_ENABLED !== 'false';
-// Tuned on scripts/judge-cases.json with gemma-3n-E4B: "non" cases score < 0.25 (two edge
-// cases at 0.86), "oui" cases > 0.9. 0.5 keeps a wide margin on both sides.
+// Tuned on scripts/judge-cases.json: with gemma-4-E4B the best threshold is 0.45-0.5 (94-96 %),
+// so 0.5 is kept.
 const JUDGE_ACCEPT = Number(process.env.JUDGE_ACCEPT || 0.5);
 
 // Exact match short-circuits the model (score 1); if the judge is down we fall back to exact

@@ -4,8 +4,8 @@
 set -euo pipefail
 
 BASE_DIR="${BASE_DIR:-$HOME/predictgodai}"
-MODEL_FILE="${1:-gemma-3n-E4B-it-Q4_0.gguf}"
-MODEL_REPO="${MODEL_REPO:-unsloth/gemma-3n-E4B-it-GGUF}"
+MODEL_FILE="${1:-gemma-4-E4B-it-Q4_0.gguf}"
+MODEL_REPO="${MODEL_REPO:-ggml-org/gemma-4-E4B-it-GGUF}"
 IMAGE="ghcr.io/ggml-org/llama.cpp:server"
 
 mkdir -p "$BASE_DIR/models"

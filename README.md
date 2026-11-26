@@ -43,7 +43,7 @@ PredictGodAI is a Discord bot that allows users to make hidden predictions about
 A predict is validated on its **substance**, not its exact wording: `/predict @x va m'insulter` is validated if `@x` writes `allez ferme ta gueule`. Counter-predicts are compared to the predict the same way.
 
 - When the target writes in the channel, the bot builds a context: the 5 messages before the predictor's last message, everything up to the target's message, then that message (max 20 messages / 30 min). Without a predictor message: the 5 messages before the target's message.
-- A small local LLM ([llama.cpp](https://github.com/ggml-org/llama.cpp) `llama-server`, default `gemma-3n-E4B-it-Q4_0`, ~3 GB RAM, ~2.4 s per judgement on the OCI Ampere A1, 97 % on `scripts/judge-cases.json`) answers "oui"/"non" in one token. The score is `P(oui) / (P(oui) + P(non))`, and the predict is validated when `score >= JUDGE_ACCEPT`.
+- A small local LLM ([llama.cpp](https://github.com/ggml-org/llama.cpp) `llama-server`, default `gemma-4-E4B-it-Q4_0`, ~4 GB RAM, ~0.7 s per judgement on the OCI Ampere A1 once the prompt is cached, 94 % on `scripts/judge-cases.json`; gemma-3n-E4B scored 93 % on the same box) answers "oui"/"non" in one token. The score is `P(oui) / (P(oui) + P(non))`, and the predict is validated when `score >= JUDGE_ACCEPT`.
 - An exact match is validated without calling the model. If the model is unreachable, the bot falls back to exact matching.
 
 Environment variables (all optional):
